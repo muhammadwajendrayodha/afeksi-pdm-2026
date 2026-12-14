@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Untukmu — Sepucuk Kata & Kenangan</title>
+
+  <!-- Memuat Tailwind CSS untuk tata letak responsif dan estetika modern -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Memuat Google Fonts: Cormorant Garamond untuk nuansa surat hangat & Plus Jakarta Sans untuk keterbacaan bersih -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Library QRCode.js untuk menampilkan QR Code secara langsung di halaman -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            cream: '#FAF6F0',
+            blush: '#F4E6E1',
+            terracotta: '#C87D65',
+            espresso: '#3B2F2F',
+            warmgray: '#7A6A66',
+            sage: '#DCE3DC',
+          },
+          keyframes: {
+            floatSlow: {
+              '0%, 100%': { transform: 'translateY(0px) rotate(0deg)' },
+              '50%': { transform: 'translateY(-10px) rotate(3deg)' },
+            },
+            fadeUp: {
+              '0%': { opacity: '0', transform: 'translateY(18px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            },
+          },
+          animation: {
+            'float-slow': 'floatSlow 7s ease-in-out infinite',
+            'fade-up': 'fadeUp 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Latar belakang bertekstur halus dan gradien hangat */
+    body {
+      background-color: #FAF6F0;
+      color: #3B2F2F;
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(228, 178, 162, 0.24) 0%, transparent 42%),
+        radial-gradient(circle at 88% 22%, rgba(210, 222, 208, 0.32) 0%, transparent 45%),
+        radial-gradient(circle at 50% 90%, rgba(235, 204, 192, 0.22) 0%, transparent 50%);
+      overflow-x: hidden;
+    }
+
+    /* Efek kertas surat lembut dengan bayangan halus */
+    .letter-paper {
+      background: rgba(255, 252, 248, 0.92);
+      backdrop-filter: blur(10px);
+      box-shadow:
+        0 20px 50px -15px rgba(59, 47, 47, 0.08),
+        0 1px 3px rgba(59, 47, 47, 0.04),
+        inset 0 0 0 1px rgba(200, 125, 101, 0.14);
+    }
+
+    /* Bingkai foto ala scrapbook / polaroid hangat */
+    .scrapbook-card {
+      background: #FFFDFB;
+      box-shadow:
+        0 14px 30px -10px rgba(59, 47, 47, 0.12),
+        0 2px 6px rgba(59, 47, 47, 0.05);
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+    }
+
+    .scrapbook-card:hover {
+      transform: translateY(-6px) rotate(0deg) !important;
+      box-shadow:
+        0 22px 40px -12px rgba(59, 47, 47, 0.18),
+        0 4px 10px rgba(59, 47, 47, 0.06);
+    }
+
+    /* Animasi muncul bertahap saat di-scroll */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Efek selotip kertas kecil di atas foto */
+    .washi-tape {
+      background: rgba(217, 167, 148, 0.45);
+      backdrop-filter: blur(2px);
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-blush selection:text-espresso">
+
+  <!-- Dekorasi ambien lembut di sudut layar -->
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="animate-float-slow absolute top-16 left-[6%] w-24 h-24 rounded-full bg-blush/60 blur-xl"></div>
+    <div class="animate-float-slow absolute top-44 right-[8%] w-32 h-32 rounded-full bg-sage/60 blur-xl" style="animation-delay: -2.5s;"></div>
+    <div class="animate-float-slow absolute bottom-20 left-[14%] w-28 h-28 rounded-full bg-terracotta/15 blur-xl" style="animation-delay: -4s;"></div>
+  </div>
+
+  <!-- Navigasi atas minimalis untuk mobile & desktop -->
+  <header class="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-5 pb-2 flex items-center justify-between gap-2">
+    <a href="#surat" class="inline-flex items-center gap-2 text-xs sm:text-sm text-warmgray hover:text-espresso transition-colors p-2 rounded-full">
+      <!-- Ikon hati kecil SVG -->
+      <svg class="w-4 h-4 text-terracotta shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+      </svg>
+      <span class="font-medium tracking-wide">PDM Rumah Kita</span>
+    </a>
+
+    <div class="flex items-center gap-1.5 sm:gap-3">
+      <a href="#galeri" class="text-xs sm:text-sm text-warmgray hover:text-espresso px-3 py-2 rounded-full hover:bg-white/70 transition-all">
+        OUR MOMENT
+      </a>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="relative z-10 w-full max-w-3xl mx-auto px-4 sm:px-6 pt-4 pb-20 space-y-14 sm:space-y-20">
+
+    <!-- Bagian Hero / Pembuka -->
+    <section class="text-center pt-4 sm:pt-8 animate-fade-up">
+      <p class="inline-block text-xs sm:text-sm uppercase tracking-[0.22em] text-terracotta font-medium mb-3">
+        Haiii
+      </p>
+      <h1 class="font-serif text-4xl sm:text-6xl font-medium text-espresso leading-[1.12] tracking-tight">
+        Untuk Mishel, <span class="italic text-terracotta">Semoga Harimu Bahagia Selalu</span>
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-warmgray max-w-xl mx-auto leading-relaxed">
+        Halo, pesan ini ditujukan untuk kamu yang udah melewati satu periode bareng di PDM. First time bikin kayak gini, jujur gugup.
+      </p>
+
+      <!-- Tombol interaktif untuk membuka amplop / fokus ke surat -->
+      <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+        <button
+          type="button"
+          id="revealLetterBtn"
+          class="inline-flex items-center gap-2 bg-terracotta hover:bg-espresso text-white text-sm font-medium px-6 py-3 rounded-full shadow-md shadow-terracotta/20 transition-all duration-300 cursor-pointer"
+        >
+          <span>Buka Pesan</span>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 9l-7 7-7-7"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <!-- Bagian Surat Afeksi -->
+    <section id="surat" class="reveal-on-scroll">
+      <article class="letter-paper rounded-3xl p-6 sm:p-10 md:p-12 relative">
+        <!-- Badge kecil di pojok atas surat -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-6 mb-7 border-b border-terracotta/15">
+          <span class="text-xs sm:text-sm text-warmgray font-medium" id="letterDate">
+          </span>
+        </div>
+
+        <!-- Judul Surat -->
+        <h2 id="letterGreeting" class="font-serif italic text-2xl sm:text-4xl text-espresso mb-6">
+          Hai, orang yang selalu berhasil bikin hariku terasa lebih ringan,
+        </h2>
+
+        <!-- Isi Tulisan Afeksi (Mudah diganti langsung di HTML atau lewat JS CONFIG di bawah) -->
+        <div id="letterBody" class="font-serif text-xl sm:text-[23px] leading-[1.85] text-espresso/95 space-y-5">
+          <p>
+            Kalau kamu sedang membaca ini setelah memindai kode QR tadi, aku cuma ingin kamu tahu satu hal sederhana: kehadiranmu punya arti yang jauh lebih besar daripada yang sering sempat aku katakan dengan kata-kata.
+          </p>
+          <p>
+            Di tengah hari-hari yang kadang ramai, melelahkan, atau penuh hal yang tidak bisa ditebak, ada rasa tenang tersendiri saat mengingat bahwa aku punya tempat cerita, tawa, dan pulang—dan salah satunya adalah kamu.
+          </p>
+          <p>
+            Terima kasih sudah sabar, sudah mau mendengarkan hal-hal kecil yang mungkin terdengar sepele, dan sudah tetap menjadi dirimu sendiri dengan segala hangatnya. Semoga hal-hal baik pelan-pelan menghampirimu, sama seperti cara kamu membawa hangat ke sekitar.
+          </p>
+        </div>
+
+        <!-- Penutup & Tanda Tangan -->
+        <div class="mt-9 pt-6 border-t border-terracotta/15 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p class="font-serif italic text-lg text-warmgray">With gratitude,</p>
+            <p id="letterSignoff" class="font-serif text-2xl sm:text-3xl font-semibold text-espresso mt-1">
+              Yodha
+            </p>
+          </div>
+          <div class="text-xs text-warmgray/80 italic">
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <!-- Bagian Galeri Foto / Scrapbook UI -->
+    <section id="galeri" class="reveal-on-scroll space-y-7">
+      <div class="text-center max-w-xl mx-auto">
+        <p class="text-xs uppercase tracking-[0.2em] text-terracotta font-medium mb-2">
+          Our Moment
+        </p>
+        <h2 class="font-serif text-3xl sm:text-4xl font-medium text-espresso">
+          Moment bareng PDM
+        </h2>
+        <p class="mt-2 text-xs sm:text-sm text-warmgray leading-relaxed">
+          Terima kasih atas dedikasinya untuk PDM selama satu periode ini! Masih gak nyangka ternyata kita udah melangkah sejauh ini, semoga pengalaman yang kamu dapatkan bisa jadi bekal untuk ke depannya ya! Sukses selalu! 
+        </p>
+      </div>
+
+      <!-- Grid Galeri Scrapbook (Diisi otomatis dari daftar foto di JavaScript agar mudah diedit) -->
+      <div id="photoGalleryGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8">
+        <!-- Kartu foto akan dirender oleh JavaScript -->
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="relative z-10 text-center pb-10 px-4 text-xs text-warmgray">
+    PDM Rumah Kita
+  </footer>
+
+  <!-- Modal Lightbox Foto (Muncul saat salah satu foto diklik) -->
+  <div
+    id="photoModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/70 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalPhotoTitle"
+  >
+    <div class="bg-[#FFFDFB] rounded-3xl max-w-lg w-full overflow-hidden shadow-2xl border border-blush animate-fade-up">
+      <div class="relative bg-cream flex items-center justify-center max-h-[62vh] overflow-hidden">
+        <img
+          id="modalPhotoImg"
+          src=""
+          alt=""
+          class="w-full h-full object-contain max-h-[62vh]"
+        />
+        <button
+          type="button"
+          id="closePhotoModalBtn"
+          aria-label="Tutup pratinjau foto"
+          class="absolute top-3 right-3 w-9 h-9 rounded-full bg-espresso/80 hover:bg-espresso text-white flex items-center justify-center transition-colors cursor-pointer"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 sm:p-6">
+        <p id="modalPhotoDate" class="text-xs uppercase tracking-wider text-terracotta font-medium"></p>
+        <h3 id="modalPhotoTitle" class="font-serif text-2xl text-espresso mt-1"></h3>
+        <p id="modalPhotoCaption" class="mt-2 text-sm text-warmgray leading-relaxed"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Kartu QR Code -->
+  <div
+    id="qrModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-espresso/70 backdrop-blur-xs p-4"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qrModalTitle"
+  >
+    <div class="bg-[#FFFDFB] rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-blush text-center animate-fade-up relative">
+      <button
+        type="button"
+        id="closeQrModalBtn"
+        aria-label="Tutup jendela QR Code"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-cream hover:bg-blush text-espresso flex items-center justify-center transition-colors cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <path d="M18 6L6 18M6 6l12 12"/>
+        </svg>
+      </button>
+
+      <span class="text-xs uppercase tracking-[0.2em] text-terracotta font-medium">Akses Pindai</span>
+      <h3 id="qrModalTitle" class="font-serif text-2xl sm:text-3xl text-espresso mt-1">
+        QR Code Halaman Ini
+      </h3>
+      <p class="mt-2 text-xs sm:text-sm text-warmgray leading-relaxed">
+        Saat website ini sudah diunggah ke internet, memindai QR Code ini akan membuka halaman surat & galeri di ponsel penerima.
+      </p>
+
+      <!-- Wadah QR Code -->
+      <div class="my-5 flex flex-col items-center justify-center">
+        <div id="qrcodeContainer" class="p-4 bg-white rounded-2xl border border-espresso/10 shadow-xs inline-flex items-center justify-center"></div>
+        <p id="qrUrlDisplay" class="mt-3 text-xs font-mono text-warmgray break-all px-2"></p>
+      </div>
+
+      <!-- Tombol salin tautan menggunakan document.execCommand agar aman di iframe -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5">
+        <button
+          type="button"
+          id="copyQrLinkBtn"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 bg-espresso hover:bg-terracotta text-cream text-xs sm:text-sm font-medium px-5 py-2.5 rounded-full transition-colors cursor-pointer"
+        >
+          <span>Salin Tautan</span>
+        </button>
+      </div>
+
+      <!-- Notifikasi status salin (pengganti alert) -->
+      <p id="copyFeedback" class="mt-3 text-xs font-medium text-terracotta h-4" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * AREA KONFIGURASI UTAMA (SILAKAN EDIT SESUAI KEBUTUHANMU)
+     * =========================================================================
+     * Kamu bisa mengganti tanggal, salam pembuka, paragraf surat, tanda tangan,
+     * daftar foto beserta keterangannya, dan tautan QR Code di bawah ini.
+     */
+    const CONFIG = {
+      letterDate: '',
+      greeting: 'Hai, Mishellllll',
+      paragraphs: [
+        'Semoga kamu engga salah scan QR nya ya shell wkwkwkw',
+        'Mishel terima kasih banyak ya atas dedikasi yang udah kamu berikan di PDM selama satu periode ini. Terima kasih atas ide, tawa, dan cerita yang sudah kamu berikan selama berproses satu periode ini bareng PDM. Jujur dari awal aku wawancarain kamu, aku yakin banget kalau kamu adalah orang yang bisa diandalkan sih!',
+        'Maaf ya aku belum bisa jadi staf ahli yang baik. Aku belum bisa 100% bantuin kamu selama prokeran. Tapi aku yakin kamu bisa jadi staf ahli yang jauh lebih baik dari aku! :) Aku berharap kamu masih mau lanjut untuk nemenin adek-adek 26 setahun lagi ya mishell... Kalau ada kamu aku jadi ngerasa lebih tenang demisnyaa',
+        'On top of that, terima kasih udah memilih PDM sebagai rumah dan tempat berkembang kamu di UGM inii... Semoga setiap tenaga, pikiran, dan waktu yang udah kamu dedikasikan di PDM ini, bisa berbuah baik di masa depan ya! Semangat untuk semester-semester selanjutnya dan segala hal yang sedang kamu usahakan! See you on top!'
+      ],
+      signoff: 'Wajendra Yodha',
+
+      // Ganti URL ini dengan alamat web asli setelah kamu mengunggah file HTML ini ke hosting
+      qrTargetUrl: window.location.href && window.location.href.startsWith('http')
+        ? window.location.href
+        : 'https://contoh-surat-afeksi.vercel.app',
+
+      // Daftar foto scrapbook (ganti `src` dengan URL/path fotomu sendiri)
+      photos: [
+        {
+          src: './foto/foto-1.png',
+          title: 'First Gathering PDM 2026!',
+          date: '22 Februari 2026',
+          caption: 'Masih ga nyangka kalau ternyata foto ini udah lama banget diambilnya...  ',
+          tilt: '-rotate-1'
+        },
+        {
+          src: './foto/foto-2.jpeg',
+          title: 'Bakar-bakar!!',
+          date: '12 November 2026',
+          caption: 'Bakar-bakar di rumah Irfan saat lagi gerimis',
+          tilt: 'rotate-1'
+        },
+        {
+          src: './foto/foto-3.jpeg',
+          title: 'Prokeran Eco-Enzym Move!',
+          date: '8 November 2026',
+          caption: 'Proker terakhir kita di periode ini :(',
+          tilt: 'rotate-1'
+        },
+        {
+          src: './foto/foto-4.jpeg',
+          title: 'Bemphoria 2026 :(',
+          date: '3 Desember 2026',
+          caption: 'DEMISSSSSSSS (buat stafli), buat staf madya, lanjut pleaseee, temenin adek-adeknyaa',
+          tilt: '-rotate-1'
+        }
+      ]
+    };
+
+    /**
+     * Membuat gambar placeholder cadangan jika URL foto utama gagal dimuat
+     * (Menghindari gambar rusak dan tidak memakai base64)
+     */
+    function getFallbackImage(titleText) {
+      const safeLabel = encodeURIComponent(titleText || 'Kenangan');
+      return `https://placehold.co/800x600/F4E6E1/3B2F2F?text=${safeLabel}`;
+    }
+
+    /**
+     * Merender konten surat afeksi ke dalam halaman
+     */
+    function renderLetter() {
+      try {
+        const dateEl = document.getElementById('letterDate');
+        const greetingEl = document.getElementById('letterGreeting');
+        const bodyEl = document.getElementById('letterBody');
+        const signoffEl = document.getElementById('letterSignoff');
+
+        if (dateEl) dateEl.textContent = CONFIG.letterDate;
+        if (greetingEl) greetingEl.textContent = CONFIG.greeting;
+        if (signoffEl) signoffEl.textContent = CONFIG.signoff;
+
+        if (bodyEl && Array.isArray(CONFIG.paragraphs)) {
+          bodyEl.innerHTML = '';
+          CONFIG.paragraphs.forEach((text) => {
+            const p = document.createElement('p');
+            p.textContent = text;
+            bodyEl.appendChild(p);
+          });
+        }
+      } catch (err) {
+        console.error('Gagal merender surat:', err);
+      }
+    }
+
+    /**
+     * Merender kartu-kartu foto bergaya scrapbook ke dalam grid galeri
+     */
+    function renderGallery() {
+      try {
+        const grid = document.getElementById('photoGalleryGrid');
+        if (!grid || !Array.isArray(CONFIG.photos)) return;
+
+        grid.innerHTML = '';
+
+        CONFIG.photos.forEach((photo, index) => {
+          const card = document.createElement('article');
+          card.className = `scrapbook-card rounded-2xl p-3.5 sm:p-4 relative cursor-pointer ${photo.tilt || ''}`;
+          card.setAttribute('tabindex', '0');
+          card.setAttribute('role', 'button');
+          card.setAttribute('aria-label', `Lihat foto: ${photo.title || 'Foto ' + (index + 1)}`);
+
+          // Elemen washi tape dekoratif di bagian atas kartu
+          const tape = document.createElement('div');
+          tape.className = 'washi-tape w-16 h-4 rounded-xs mx-auto -mt-6 mb-2.5 shadow-2xs';
+          tape.setAttribute('aria-hidden', 'true');
+
+          // Wadah gambar
+          const imgWrapper = document.createElement('div');
+          imgWrapper.className = 'w-full aspect-[4/3] rounded-xl overflow-hidden bg-cream';
+
+          const img = document.createElement('img');
+          img.src = photo.src;
+          img.alt = photo.title || `Kenangan ${index + 1}`;
+          img.loading = 'lazy';
+          img.className = 'w-full h-full object-cover transition-transform duration-500 hover:scale-105';
+          img.onerror = function () {
+            this.onerror = null;
+            this.src = getFallbackImage(photo.title || `Foto ${index + 1}`);
+          };
+
+          imgWrapper.appendChild(img);
+
+          // Keterangan singkat di bawah foto
+          const meta = document.createElement('div');
+          meta.className = 'pt-3.5 pb-1 px-1';
+
+          const dateSpan = document.createElement('p');
+          dateSpan.className = 'text-[11px] uppercase tracking-wider text-terracotta font-medium';
+          dateSpan.textContent = photo.date || `Kenangan #${index + 1}`;
+
+          const titleH3 = document.createElement('h3');
+          titleH3.className = 'font-serif text-xl sm:text-2xl text-espresso mt-0.5';
+          titleH3.textContent = photo.title || 'Judul Momen';
+
+          const captionP = document.createElement('p');
+          captionP.className = 'text-xs sm:text-sm text-warmgray mt-1.5 line-clamp-2 leading-relaxed';
+          captionP.textContent = photo.caption || '';
+
+          meta.appendChild(dateSpan);
+          meta.appendChild(titleH3);
+          meta.appendChild(captionP);
+
+          card.appendChild(tape);
+          card.appendChild(imgWrapper);
+          card.appendChild(meta);
+
+          const openLightbox = () => openPhotoModal(photo);
+          card.addEventListener('click', openLightbox);
+          card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openLightbox();
+            }
+          });
+
+          grid.appendChild(card);
+        });
+      } catch (err) {
+        console.error('Gagal merender galeri foto:', err);
+      }
+    }
+
+    /**
+     * Membuka modal pratinjau foto besar
+     */
+    function openPhotoModal(photo) {
+      const modal = document.getElementById('photoModal');
+      const modalImg = document.getElementById('modalPhotoImg');
+      const modalDate = document.getElementById('modalPhotoDate');
+      const modalTitle = document.getElementById('modalPhotoTitle');
+      const modalCaption = document.getElementById('modalPhotoCaption');
+
+      if (!modal || !modalImg) return;
+
+      modalImg.src = photo.src;
+      modalImg.alt = photo.title || 'Pratinjau Foto';
+      modalImg.onerror = function () {
+        this.onerror = null;
+        this.src = getFallbackImage(photo.title);
+      };
+
+      if (modalDate) modalDate.textContent = photo.date || '';
+      if (modalTitle) modalTitle.textContent = photo.title || '';
+      if (modalCaption) modalCaption.textContent = photo.caption || '';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePhotoModal() {
+      const modal = document.getElementById('photoModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * Menginisialisasi dan membuka modal QR Code
+     */
+    let qrRendered = false;
+    function openQrModal() {
+      const modal = document.getElementById('qrModal');
+      const container = document.getElementById('qrcodeContainer');
+      const urlDisplay = document.getElementById('qrUrlDisplay');
+      const feedback = document.getElementById('copyFeedback');
+
+      if (feedback) feedback.textContent = '';
+      if (urlDisplay) urlDisplay.textContent = CONFIG.qrTargetUrl;
+
+      if (container && !qrRendered && typeof QRCode !== 'undefined') {
+        try {
+          container.innerHTML = '';
+          new QRCode(container, {
+            text: CONFIG.qrTargetUrl,
+            width: 176,
+            height: 176,
+            colorDark: '#3B2F2F',
+            colorLight: '#FFFFFF',
+            correctLevel: QRCode.CorrectLevel.M
+          });
+          qrRendered = true;
+        } catch (err) {
+          container.innerHTML = '<span class="text-xs text-warmgray">QR Code tidak dapat digambar di lingkungan ini.</span>';
+        }
+      }
+
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+    }
+
+    function closeQrModal() {
+      const modal = document.getElementById('qrModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    /**
+     * Menyalin tautan QR ke clipboard menggunakan document.execCommand
+     */
+    function copyQrLink() {
+      const feedback = document.getElementById('copyFeedback');
+      try {
+        const tempInput = document.createElement('input');
+        tempInput.value = CONFIG.qrTargetUrl;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        tempInput.setSelectionRange(0, tempInput.value.length);
+        const successful = document.execCommand('copy');
+        document.body.removeChild(tempInput);
+
+        if (feedback) {
+          feedback.textContent = successful
+            ? 'Tautan berhasil disalin!'
+            : 'Salin manual tautan di atas.';
+        }
+      } catch (err) {
+        if (feedback) {
+          feedback.textContent = 'Tidak bisa menyalin otomatis di browser ini.';
+        }
+      }
+    }
+
+    /**
+     * Mengatur animasi kemunculan elemen saat di-scroll
+     */
+    function initScrollReveal() {
+      const elements = document.querySelectorAll('.reveal-on-scroll');
+      if (!('IntersectionObserver' in window)) {
+        elements.forEach((el) => el.classList.add('is-visible'));
+        return;
+      }
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add('is-visible');
+              observer.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.12 }
+      );
+
+      elements.forEach((el) => observer.observe(el));
+    }
+
+    /**
+     * Mengikat semua event listener utama setelah halaman siap
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      renderLetter();
+      renderGallery();
+      initScrollReveal();
+
+      // Tombol scroll halus ke bagian surat
+      const revealBtn = document.getElementById('revealLetterBtn');
+      if (revealBtn) {
+        revealBtn.addEventListener('click', () => {
+          const suratEl = document.getElementById('surat');
+          if (suratEl) {
+            suratEl.classList.add('is-visible');
+            suratEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      }
+
+      // Tombol buka/tutup panduan edit
+      const toggleGuideBtn = document.getElementById('toggleGuideBtn');
+      const guideContent = document.getElementById('guideContent');
+      if (toggleGuideBtn && guideContent) {
+        toggleGuideBtn.addEventListener('click', () => {
+          const isHidden = guideContent.classList.toggle('hidden');
+          toggleGuideBtn.textContent = isHidden ? 'Tampilkan' : 'Sembunyikan';
+        });
+      }
+
+      // Event modal foto
+      const closePhotoBtn = document.getElementById('closePhotoModalBtn');
+      const photoModal = document.getElementById('photoModal');
+      if (closePhotoBtn) closePhotoBtn.addEventListener('click', closePhotoModal);
+      if (photoModal) {
+        photoModal.addEventListener('click', (e) => {
+          if (e.target === photoModal) closePhotoModal();
+        });
+      }
+
+      // Event modal QR Code
+      const openQrBtn = document.getElementById('openQrModalBtn');
+      const closeQrBtn = document.getElementById('closeQrModalBtn');
+      const qrModal = document.getElementById('qrModal');
+      const copyQrBtn = document.getElementById('copyQrLinkBtn');
+
+      if (openQrBtn) openQrBtn.addEventListener('click', openQrModal);
+      if (closeQrBtn) closeQrBtn.addEventListener('click', closeQrModal);
+      if (copyQrBtn) copyQrBtn.addEventListener('click', copyQrLink);
+      if (qrModal) {
+        qrModal.addEventListener('click', (e) => {
+          if (e.target === qrModal) closeQrModal();
+        });
+      }
+
+      // Menutup modal dengan tombol Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closePhotoModal();
+          closeQrModal();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
